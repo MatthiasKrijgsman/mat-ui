@@ -33,6 +33,8 @@ export type InputColorProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 
   buttonTray?: React.ReactNode;
   size?: Size;
   variant?: InputVariant;
+  /** Show the picker's eyedropper button (Chromium browsers only). */
+  eyeDropper?: boolean;
 }
 
 
@@ -53,6 +55,7 @@ export const InputColor = (props: InputColorProps) => {
     buttonTray,
     size = 'md',
     variant = 'default',
+    eyeDropper = true,
     value,
     defaultValue,
     onChange,
@@ -147,7 +150,7 @@ export const InputColor = (props: InputColorProps) => {
           </InputIconButtonTray>
           <Popover open={ open }>
             <DropdownPanel padding={ 'md' }>
-              <ColorPicker value={ currentValue } onChange={ handlePickerChange }/>
+              <ColorPicker value={ currentValue } onChange={ handlePickerChange } eyeDropper={ eyeDropper }/>
             </DropdownPanel>
           </Popover>
         </div>

@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion } from "motion/react";
+import { IconColorPicker } from "@tabler/icons-react";
 import { formatHex, hexToHsv, hsvToHex, type HSV } from "@/util/color.util.ts";
 import { usePointerDrag } from "@/hooks/use-pointer-drag.ts";
+import { classNames } from "@/util/classnames.util.ts";
+import { sizeIconClasses } from "@/control-size/control-size.util.ts";
 import { Input } from "@/components/inputs/Input.tsx";
 
 
@@ -29,6 +32,21 @@ const thumbAnimate = (active: boolean) => {
 
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 
+/* The EyeDropper API samples any pixel on screen. It ships in Chromium only
+ * (Chrome, Edge, Opera) and is not in TypeScript's DOM lib, so it is typed
+ * here and feature-detected: browsers without it simply get no button. */
+type EyeDropperConstructor = new () => { open: () => Promise<{ sRGBHex: string }> };
+
+const getEyeDropper = (): EyeDropperConstructor | null =>
+  typeof window !== 'undefined' && 'EyeDropper' in window
+    ? (window as unknown as { EyeDropper: EyeDropperConstructor }).EyeDropper
+    : null;
+
+// Support never changes at runtime; the server snapshot is `false` so the
+// button only appears after hydration instead of causing a mismatch.
+const subscribeNoop = () => () => {};
+const useEyeDropperSupported = () => useSyncExternalStore(subscribeNoop, () => getEyeDropper() !== null, () => false);
+
 
 export type ColorPickerProps = {
   value: string;
@@ -36,16 +54,31 @@ export type ColorPickerProps = {
   /** Show a hex text field below the rails (commits on Enter/blur). Off by
    * default — hosts like InputColor already have their own hex input. */
   hexInput?: boolean;
+  /** Show an eyedropper button that picks a color from anywhere on screen.
+   * On by default; hidden automatically in browsers without the EyeDropper
+   * API (currently Firefox and Safari). */
+  eyeDropper?: boolean;
+  /** Accessible label / tooltip of the eyedropper button. */
+  eyeDropperLabel?: string;
 };
 
 /* The bare HSV picker panel (saturation/value surface + hue and brightness
  * rails). InputColor wraps it in a popover; it also works standalone inside
  * any popover/panel of your own. */
-export const ColorPicker = ({ value, onChange, hexInput = false }: ColorPickerProps) => {
+export const ColorPicker = (props: ColorPickerProps) => {
+  const {
+    value,
+    onChange,
+    hexInput = false,
+    eyeDropper = true,
+    eyeDropperLabel = 'Pick a color from the screen',
+  } = props;
   const [hsv, setHsv] = useState<HSV>(() => hexToHsv(value) ?? [0, 0, 1]);
   const lastEmittedRef = useRef<string>(hsvToHex(hsv[0], hsv[1], hsv[2]));
   const [hexFocused, setHexFocused] = useState(false);
   const [hexText, setHexText] = useState('');
+  const [picking, setPicking] = useState(false);
+  const showEyeDropper = useEyeDropperSupported() && eyeDropper;
 
   useEffect(() => {
     if ((value || '').toUpperCase() === lastEmittedRef.current) return;
@@ -76,6 +109,22 @@ export const ColorPicker = ({ value, onChange, hexInput = false }: ColorPickerPr
       updateHsv(parsed);
     } else {
       setHexText(currentColor);
+    }
+  };
+
+  const handlePickFromScreen = async () => {
+    const EyeDropper = getEyeDropper();
+    if (!EyeDropper || picking) return;
+    setPicking(true);
+    try {
+      const { sRGBHex } = await new EyeDropper().open();
+      const formatted = formatHex(sRGBHex);
+      const parsed = formatted ? hexToHsv(formatted) : null;
+      if (parsed) updateHsv(parsed);
+    } catch {
+      // Rejected when the user cancels (Escape) — keep the current color.
+    } finally {
+      setPicking(false);
     }
   };
 
@@ -131,52 +180,72 @@ export const ColorPicker = ({ value, onChange, hexInput = false }: ColorPickerPr
         />
       </div>
 
-      <div
-        className={ 'mat:relative mat:w-full mat:rounded-[var(--border-radius-control-inner)]' }
-        style={ {
-          height: 12,
-          background: HUE_GRADIENT,
-          touchAction: 'none',
-          cursor: 'ew-resize',
-        } }
-        { ...hueDrag.bind }
-      >
-        <motion.div
-          className={ 'mat:absolute mat:pointer-events-none mat:border-1 mat:border-white' }
-          style={ {
-            top: '50%',
-            left: `${ (h / 360) * 100 }%`,
-            backgroundColor: hueOnly,
-            boxShadow: THUMB_SHADOW,
-          } }
-          initial={ thumbAnimate(false) }
-          animate={ thumbAnimate(hueDrag.isDragging) }
-          transition={ THUMB_SPRING }
-        />
-      </div>
+      <div className={ 'mat:flex mat:flex-row mat:items-center mat:gap-3' }>
+        { showEyeDropper && (
+          // Two rails plus their gap are 36px tall — the button matches.
+          <button
+            type={ 'button' }
+            title={ eyeDropperLabel }
+            aria-label={ eyeDropperLabel }
+            aria-pressed={ picking }
+            onClick={ handlePickFromScreen }
+            className={ classNames(
+              'mat:inline-flex mat:shrink-0 mat:items-center mat:justify-center mat:h-9 mat:w-9 mat:m-0 mat:p-0 mat:border-[length:var(--border-width-input)] button-white button-ring mat:shadow-[var(--shadow-control)] mat:rounded-[var(--border-radius-control-inner)] mat:cursor-pointer mat:ring-0 mat:hover:ring-[length:var(--control-ring-width)] mat:active:ring-[length:var(--control-ring-width-active)] mat:focus:outline-none mat:focus-visible:ring-[length:var(--control-ring-width)] mat:transition-all mat:duration-[var(--control-transition-duration)]',
+              picking && 'mat:ring-[length:var(--control-ring-width)]',
+            ) }
+          >
+            <IconColorPicker className={ sizeIconClasses.sm }/>
+          </button>
+        ) }
+        <div className={ 'mat:flex mat:flex-col mat:gap-3 mat:flex-1 mat:min-w-0' }>
+          <div
+            className={ 'mat:relative mat:w-full mat:rounded-[var(--border-radius-control-inner)]' }
+            style={ {
+              height: 12,
+              background: HUE_GRADIENT,
+              touchAction: 'none',
+              cursor: 'ew-resize',
+            } }
+            { ...hueDrag.bind }
+          >
+            <motion.div
+              className={ 'mat:absolute mat:pointer-events-none mat:border-1 mat:border-white' }
+              style={ {
+                top: '50%',
+                left: `${ (h / 360) * 100 }%`,
+                backgroundColor: hueOnly,
+                boxShadow: THUMB_SHADOW,
+              } }
+              initial={ thumbAnimate(false) }
+              animate={ thumbAnimate(hueDrag.isDragging) }
+              transition={ THUMB_SPRING }
+            />
+          </div>
 
-      <div
-        className={ 'mat:relative mat:w-full mat:rounded-[var(--border-radius-control-inner)]' }
-        style={ {
-          height: 12,
-          background: `linear-gradient(to right, #000, ${ brightnessMax })`,
-          touchAction: 'none',
-          cursor: 'ew-resize',
-        } }
-        { ...brightnessDrag.bind }
-      >
-        <motion.div
-          className={ 'mat:absolute mat:pointer-events-none mat:border-1 mat:border-white' }
-          style={ {
-            top: '50%',
-            left: `${ v * 100 }%`,
-            backgroundColor: currentColor,
-            boxShadow: THUMB_SHADOW,
-          } }
-          initial={ thumbAnimate(false) }
-          animate={ thumbAnimate(brightnessDrag.isDragging) }
-          transition={ THUMB_SPRING }
-        />
+          <div
+            className={ 'mat:relative mat:w-full mat:rounded-[var(--border-radius-control-inner)]' }
+            style={ {
+              height: 12,
+              background: `linear-gradient(to right, #000, ${ brightnessMax })`,
+              touchAction: 'none',
+              cursor: 'ew-resize',
+            } }
+            { ...brightnessDrag.bind }
+          >
+            <motion.div
+              className={ 'mat:absolute mat:pointer-events-none mat:border-1 mat:border-white' }
+              style={ {
+                top: '50%',
+                left: `${ v * 100 }%`,
+                backgroundColor: currentColor,
+                boxShadow: THUMB_SHADOW,
+              } }
+              initial={ thumbAnimate(false) }
+              animate={ thumbAnimate(brightnessDrag.isDragging) }
+              transition={ THUMB_SPRING }
+            />
+          </div>
+        </div>
       </div>
 
       { hexInput && (

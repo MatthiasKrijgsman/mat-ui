@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
+  Accordion,
+  AccordionItem,
   AutoScroll,
   Badge,
   Button,
@@ -213,6 +215,7 @@ export default function Page() {
   const [ email, setEmail ] = useState('');
   const [ color, setColor ] = useState('#0EA5E9');
   const [ pickerColor, setPickerColor ] = useState('#F59E0B');
+  const [ faqOpen, setFaqOpen ] = useState<string[]>([ 'tokens' ]);
   const [ rangeValue, setRangeValue ] = useState(40);
   const [ date, setDate ] = useState<Date | null>(null);
   const [ dateTime, setDateTime ] = useState<Date | null>(() => new Date(2026, 9, 14, 14, 30));
@@ -528,7 +531,7 @@ export default function Page() {
               <ShowcaseSection title={ 'Color' } layout={ 'vertical' } narrow={ true }>
                 <InputColor
                   label={ 'Brand color' }
-                  description={ 'Click the input to open the HSV picker.' }
+                  description={ 'Click the input to open the HSV picker, or sample any color on the page with the eyedropper.' }
                   value={ color }
                   onChange={ (e) => setColor(e.target.value) }
                   className={ 'w-full' }
@@ -537,7 +540,7 @@ export default function Page() {
               <Divider/>
               <ShowcaseSection title={ 'Standalone picker & swatch' } layout={ 'vertical' } narrow={ true }>
                 <div className={ 'flex flex-row items-start gap-8' }>
-                  <ColorPicker value={ pickerColor } onChange={ setPickerColor }/>
+                  <ColorPicker value={ pickerColor } onChange={ setPickerColor } hexInput/>
                   <div className={ 'flex flex-col gap-3' }>
                     <div className={ 'flex flex-row items-center gap-2' }>
                       <ColorSwatch color={ pickerColor } size={ 'sm' }/>
@@ -546,6 +549,9 @@ export default function Page() {
                     </div>
                     <div className={ 'font-mono text-sm text-stone-500' }>{ pickerColor }</div>
                   </div>
+                </div>
+                <div className={ 'text-sm text-stone-500' }>
+                  The eyedropper uses the browser's EyeDropper API — Chrome, Edge and Opera. In Firefox and Safari the button is hidden.
                 </div>
               </ShowcaseSection>
               <Divider/>
@@ -1303,6 +1309,88 @@ export default function Page() {
                   <Divider />
                   <PanelLink Icon={ IconLogout } status={ 'error' }>Sign out</PanelLink>
                 </PanelStack>
+              </div>
+            </div>
+          </section>
+
+          {/* Accordion */ }
+          <section id={ 'accordion' } className={ 'flex flex-col gap-6 scroll-mt-24' }>
+            <h2>Accordion</h2>
+            <div>Collapsible sections with an animated reveal. One item open at a time by default, or several with <code className={ 'font-mono text-sm' }>multiple</code>. Use <code className={ 'font-mono text-sm' }>↑</code> / <code className={ 'font-mono text-sm' }>↓</code> / <code className={ 'font-mono text-sm' }>Home</code> / <code className={ 'font-mono text-sm' }>End</code> to move between headers.</div>
+            <ShowcaseImportPath path={ `import { Accordion, AccordionItem } from "@matthiaskrijgsman/mat-ui"` }/>
+
+            <div className={ 'grid grid-cols-1 lg:grid-cols-2 gap-6 items-start' }>
+              <div className={ 'flex flex-col gap-3' }>
+                <div className={ 'text-sm text-stone-400' }>Default — one open at a time</div>
+                <Accordion defaultValue={ [ 'install' ] }>
+                  <AccordionItem value={ 'install' } title={ 'How do I install it?' }>
+                    Add the package with your package manager, then import the stylesheet once at the root of your app.
+                  </AccordionItem>
+                  <AccordionItem value={ 'theme' } title={ 'Can I use my own brand colors?' }>
+                    Every color, radius, border and shadow is a CSS variable. Override the ones you need — no Tailwind config required.
+                  </AccordionItem>
+                  <AccordionItem value={ 'dark' } title={ 'Does it support dark mode?' }>
+                    Yes. Add the <code className={ 'font-mono text-sm' }>dark</code> class to a parent element and every component follows.
+                  </AccordionItem>
+                </Accordion>
+              </div>
+
+              <div className={ 'flex flex-col gap-3' }>
+                <div className={ 'text-sm text-stone-400' }>Separated — multiple, with icons and descriptions</div>
+                <Accordion variant={ 'separated' } multiple defaultValue={ [ 'account' ] }>
+                  <AccordionItem value={ 'account' } Icon={ IconUser } title={ 'Account' } description={ 'Name and email address' }>
+                    <div className={ 'flex flex-col gap-4' }>
+                      <Input label={ 'Name' } defaultValue={ 'Matthias Krijgsman' } size={ 'sm' }/>
+                      <Input label={ 'Email' } defaultValue={ 'matthias@example.com' } size={ 'sm' }/>
+                    </div>
+                  </AccordionItem>
+                  <AccordionItem value={ 'notifications' } Icon={ IconBell } title={ 'Notifications' } description={ 'Email and push preferences' }>
+                    <div className={ 'flex flex-col gap-3' }>
+                      <InputToggle id={ 'accordion-notify-email' } label={ 'Email me about mentions' } defaultChecked/>
+                      <InputToggle id={ 'accordion-notify-push' } label={ 'Push notifications' }/>
+                    </div>
+                  </AccordionItem>
+                  <AccordionItem value={ 'security' } Icon={ IconShieldLock } title={ 'Security' } description={ 'Managed by your organisation' } disabled>
+                    Not reachable — the item is disabled.
+                  </AccordionItem>
+                </Accordion>
+              </div>
+
+              <div className={ 'flex flex-col gap-3' }>
+                <div className={ 'text-sm text-stone-400' }>Plain — inside a Panel</div>
+                <Panel className={ 'py-2!' }>
+                  <Accordion variant={ 'plain' }>
+                    <AccordionItem title={ 'Shipping' }>
+                      Orders placed before 16:00 ship the same working day.
+                    </AccordionItem>
+                    <AccordionItem title={ 'Returns' }>
+                      You can return any item within 30 days, free of charge.
+                    </AccordionItem>
+                    <AccordionItem title={ 'Warranty' }>
+                      Two years on every product, including the battery.
+                    </AccordionItem>
+                  </Accordion>
+                </Panel>
+              </div>
+
+              <div className={ 'flex flex-col gap-3' }>
+                <div className={ 'text-sm text-stone-400' }>Controlled</div>
+                <div className={ 'flex flex-row gap-2' }>
+                  <Button size={ 'sm' } variant={ 'white' } onClick={ () => setFaqOpen([ 'tokens', 'sizes', 'icons' ]) }>Expand all</Button>
+                  <Button size={ 'sm' } variant={ 'white' } onClick={ () => setFaqOpen([]) }>Collapse all</Button>
+                </div>
+                <Accordion multiple value={ faqOpen } onChange={ setFaqOpen }>
+                  <AccordionItem value={ 'tokens' } title={ 'Design tokens' }>
+                    Structure tokens are defined once; color tokens have a light and a dark value.
+                  </AccordionItem>
+                  <AccordionItem value={ 'sizes' } title={ 'Control sizes' }>
+                    Buttons and inputs share one <code className={ 'font-mono text-sm' }>sm</code> / <code className={ 'font-mono text-sm' }>md</code> / <code className={ 'font-mono text-sm' }>lg</code> scale.
+                  </AccordionItem>
+                  <AccordionItem value={ 'icons' } title={ 'Icons' }>
+                    Components take Tabler icons through their <code className={ 'font-mono text-sm' }>Icon</code> prop.
+                  </AccordionItem>
+                </Accordion>
+                <div className={ 'font-mono text-sm text-stone-500' }>value: [{ faqOpen.map((v) => `'${ v }'`).join(', ') }]</div>
               </div>
             </div>
           </section>

@@ -30,6 +30,13 @@
 
 @layer base {
     :where(
+        .accordion-content,
+        .accordion-description,
+        .accordion-divider,
+        .accordion-header,
+        .accordion-header-fill,
+        .accordion-icon,
+        .accordion-panel,
         .button-black,
         .button-primary,
         .button-ring,
@@ -133,6 +140,13 @@
         .tooltip-panel
     ),
     :where(
+        .accordion-content,
+        .accordion-description,
+        .accordion-divider,
+        .accordion-header,
+        .accordion-header-fill,
+        .accordion-icon,
+        .accordion-panel,
         .button-black,
         .button-primary,
         .button-ring,

@@ -174,6 +174,8 @@ Font weights resolve through a three-step base scale; the semantic tokens below 
 | `--font-weight-table-cell` | `Table` body cells | `--font-weight-normal` |
 | `--font-weight-calendar-title` | `Calendar` header (month / year) and its "Today" button | `--font-weight-strong` |
 | `--font-weight-calendar-cell` | `Calendar` days, months, years, weekday names and the time options | `--font-weight-medium` |
+| `--font-weight-accordion-title` | `AccordionItem` title | `--font-weight-strong` |
+| `--font-weight-accordion-description` | `AccordionItem` description (the line under the title) | `--font-weight-normal` |
 
 | Token | Description | Default |
 |-------|-------------|---------|
@@ -186,6 +188,7 @@ Font weights resolve through a three-step base scale; the semantic tokens below 
 | `--font-size-calendar-title` | `Calendar` header and "Today" button size | `var(--mat-text-sm)` |
 | `--font-size-calendar-cell` | `Calendar` days, months, years and time options | `var(--mat-text-sm)` |
 | `--font-size-calendar-weekday` | `Calendar` weekday names | `var(--mat-text-xs)` |
+| `--font-size-accordion-title` | `AccordionItem` title size (the description uses `--font-size-description`) | `var(--mat-text-base)` |
 | `--font-size-tooltip` | `Tooltip` text size — **opt-in**: undeclared by default, the tooltip inherits the surrounding text size | *(inherit)* |
 | `--font-weight-tooltip` | `Tooltip` text weight — **opt-in**: undeclared by default, the tooltip inherits the surrounding weight | *(inherit)* |
 
@@ -210,6 +213,7 @@ Semantic radius tokens map onto Tailwind's radius scale. Override a token to cha
 | `--border-radius-checkbox` | `InputCheck` box | `var(--mat-radius-lg)` |
 | `--border-radius-control-inner` | Color swatch and picker bars in `InputColor` | `var(--mat-radius-md)` |
 | `--border-radius-calendar-cell` | `Calendar` days, months, years, header buttons and time options | `var(--border-radius-menu-item)` |
+| `--border-radius-accordion` | `Accordion` panel (`default`), each item's panel (`separated`) | `var(--border-radius-panel)` |
 
 > `ButtonIconRound`, the toggle track/thumb, and radio dots are intentionally fully round (`rounded-full`) and are not tokenized.
 
@@ -224,6 +228,7 @@ Semantic radius tokens map onto Tailwind's radius scale. Override a token to cha
 | `--shadow-dropdown` | `DropdownPanel` and the Lexical floating toolbar | `var(--mat-shadow-lg)` |
 | `--shadow-overlay` | `Modal` and `SidebarModal` | `var(--mat-shadow-xl)` |
 | `--shadow-tooltip` | `Tooltip` panel | `var(--shadow-dropdown)` |
+| `--shadow-accordion` | `Accordion` panel(s) | `var(--shadow-control)` |
 
 ### Structure — component geometry
 
@@ -234,6 +239,9 @@ Semantic radius tokens map onto Tailwind's radius scale. Override a token to cha
 | `--tooltip-padding-x` | `Tooltip` panel horizontal padding | `0.75rem` |
 | `--tooltip-padding-y` | `Tooltip` panel vertical padding | `0.75rem` |
 | `--calendar-cell-size` | Edge of one `Calendar` day cell — the month grid is seven of these wide, the time options one high | `2.25rem` |
+| `--accordion-padding-x` | `AccordionItem` header and content side padding (not used by the `plain` variant, which sits flush) | `1.25rem` |
+| `--accordion-padding-y` | `AccordionItem` header top/bottom padding, and the space below the open content | `1rem` |
+| `--accordion-gap` | Gap between the items of a `separated` accordion | `0.75rem` |
 
 ### Structure — ring & transition
 
@@ -360,6 +368,8 @@ All three components also rely on the shared `--color-status-success` / `--color
 `InputColor` reuses the standard input tokens — the color swatch in the field and the outline of the picker's saturation/value plane both derive from `--color-input-border`, and the field itself uses the same `--color-input-*` tokens as `Input`. The picker's hue/brightness gradients and indicator rings are intrinsic to the color-picking UI (not theme-based) and are intentionally not tokenized.
 
 Both halves of `InputColor` are also exported standalone: `ColorPicker` (the HSV panel — drop it into your own popover or panel) and `ColorSwatch` (the small rounded color tile, sized via the `size` prop or the surrounding `ControlSizeContext`).
+
+The picker has an **eyedropper** button beside its rails that samples a color from anywhere on screen, through the browser's [EyeDropper API](https://developer.mozilla.org/docs/Web/API/EyeDropper_API). That API ships in Chromium browsers (Chrome, Edge, Opera) only; elsewhere the button is not rendered. Turn it off with `eyeDropper={ false }` on `ColorPicker` or `InputColor`, and translate its tooltip with `ColorPicker`'s `eyeDropperLabel`. The button reuses the `white` button tokens.
 
 ### Color — date inputs & calendar
 
@@ -516,6 +526,32 @@ Defaults mirror the dropdown panel the tooltip historically reused, so an untouc
 | `--color-panel-bg` | Panel background | `#ffffff` |
 | `--color-panel-border` | Panel border | `#e5e7eb` |
 | `--color-panel-text` | Panel default text color (inherited by `PanelField`) | `#111827` |
+
+### Color — accordion
+
+`Accordion` holds `AccordionItem`s. One item is open at a time unless you pass `multiple`; `defaultValue` (uncontrolled) or `value` + `onChange` (controlled) take the open items' `value`s. `variant` is `default` (one panel, rules between items), `separated` (a panel per item) or `plain` (rules only — for inside a `Panel` or form). Items take a `title`, an optional `description`, `Icon` and `disabled`; `↑` / `↓` / `Home` / `End` move between headers.
+
+```tsx
+<Accordion defaultValue={ [ 'shipping' ] }>
+  <AccordionItem value={ 'shipping' } title={ 'Shipping' }>Orders ship the same day.</AccordionItem>
+  <AccordionItem value={ 'returns' } title={ 'Returns' }>Free returns within 30 days.</AccordionItem>
+</Accordion>
+```
+
+| Token | Description | Light default |
+|-------|-------------|---------------|
+| `--color-accordion-bg` | Panel background (`default` / `separated`) | `var(--color-panel-bg)` |
+| `--color-accordion-border` | Panel border | `var(--color-panel-border)` |
+| `--color-accordion-divider` | Rule between items (`default` / `plain`) | `var(--color-accordion-border)` |
+| `--color-accordion-title` | Item title | `var(--color-panel-text)` |
+| `--color-accordion-title-disabled` | Title, description and icons of a disabled item | `var(--color-input-disabled-text)` |
+| `--color-accordion-description` | Line under the title | `var(--color-input-description-text)` |
+| `--color-accordion-content-text` | Text of the open content | `#4b5563` |
+| `--color-accordion-icon` | Leading icon and chevron | `var(--color-input-icon-button-icon)` |
+| `--color-accordion-icon-hover` | Icon and chevron while the header is hovered | `var(--color-accordion-title)` |
+| `--color-accordion-header-bg-hover` | Header fill on hover (`default` / `separated`) | `#f9fafb` |
+| `--color-accordion-header-bg-active` | Header fill on press | `#f3f4f6` |
+| `--color-accordion-ring` | Header keyboard-focus ring | `var(--color-input-focus-ring)` |
 
 ### Color — modal & sidebar modal
 

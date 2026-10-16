@@ -1,0 +1,37 @@
+.accordion-panel {
+    @apply mat:bg-[var(--color-accordion-bg)];
+    @apply mat:border-[var(--color-accordion-border)];
+}
+.accordion-divider {
+    @apply mat:border-[var(--color-accordion-divider)];
+}
+.accordion-header {
+    @apply mat:text-[var(--color-accordion-title)];
+    @apply mat:ring-[var(--color-accordion-ring)];
+    @apply mat:inset-ring-[var(--color-accordion-ring)];
+}
+.accordion-header:disabled {
+    @apply mat:text-[var(--color-accordion-title-disabled)];
+}
+.accordion-header-fill:enabled:hover {
+    @apply mat:bg-[var(--color-accordion-header-bg-hover)];
+}
+.accordion-header-fill:enabled:active {
+    @apply mat:bg-[var(--color-accordion-header-bg-active)];
+}
+.accordion-description {
+    @apply mat:text-[var(--color-accordion-description)];
+}
+.accordion-icon {
+    @apply mat:text-[var(--color-accordion-icon)];
+}
+.accordion-header:enabled:hover .accordion-icon {
+    @apply mat:text-[var(--color-accordion-icon-hover)];
+}
+.accordion-header:disabled .accordion-description,
+.accordion-header:disabled .accordion-icon {
+    @apply mat:text-[var(--color-accordion-title-disabled)];
+}
+.accordion-content {
+    @apply mat:text-[var(--color-accordion-content-text)];
+}

@@ -70,6 +70,8 @@ export type { PanelProps } from "./components/panel/Panel.tsx";
 export type { PanelStackProps } from "./components/panel/PanelStack.tsx";
 export type { PanelFieldProps, PanelFieldOrientation } from "./components/panel/PanelField.tsx";
 export type { PanelLinkProps, PanelLinkStatus } from "./components/panel/PanelLink.tsx";
+export type { AccordionProps, Variant as AccordionVariant } from "./components/accordion/Accordion.tsx";
+export type { AccordionItemProps } from "./components/accordion/AccordionItem.tsx";
 export type { DividerProps } from "./components/Divider.tsx";
 export type { TooltipProps } from "./components/Tooltip.tsx";
 export type { BadgeProps } from "./components/Badge.tsx";

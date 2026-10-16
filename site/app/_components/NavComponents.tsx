@@ -21,6 +21,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'tooltip-dropdown', label: 'Tooltip & Dropdown' },
   { id: 'modals', label: 'Modals' },
   { id: 'panels', label: 'Panels' },
+  { id: 'accordion', label: 'Accordion' },
   { id: 'table', label: 'Table' },
   { id: 'auto-scroll', label: 'Auto scroll' },
   { id: 'spinner', label: 'Spinner' },

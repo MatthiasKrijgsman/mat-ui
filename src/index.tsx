@@ -76,6 +76,8 @@ export { Panel } from "./components/panel/Panel.tsx";
 export { PanelStack } from "./components/panel/PanelStack.tsx";
 export { PanelField } from "./components/panel/PanelField.tsx";
 export { PanelLink } from "./components/panel/PanelLink.tsx";
+export { Accordion } from "./components/accordion/Accordion.tsx";
+export { AccordionItem } from "./components/accordion/AccordionItem.tsx";
 export { Divider } from "./components/Divider.tsx";
 export { Tooltip } from "./components/Tooltip.tsx";
 export { Modal } from "./components/Modal.tsx";

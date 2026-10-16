@@ -51,6 +51,7 @@
 @import "./components/Tooltip.css";
 @import "./components/Tabs.css";
 @import "./components/panel/Panel.css";
+@import "./components/accordion/Accordion.css";
 @import "./components/Modal.css";
 @import "./table/Table.css";
 

@@ -32,6 +32,7 @@
     --font-size-calendar-title: var(--mat-text-sm);
     --font-size-calendar-cell: var(--mat-text-sm);
     --font-size-calendar-weekday: var(--mat-text-xs);
+    --font-size-accordion-title: var(--mat-text-base);
 
     /* Font weight — semantic */
     --font-weight-input-text: var(--font-weight-normal);
@@ -52,6 +53,8 @@
     --font-weight-table-cell: var(--font-weight-normal);
     --font-weight-calendar-title: var(--font-weight-strong);
     --font-weight-calendar-cell: var(--font-weight-medium);
+    --font-weight-accordion-title: var(--font-weight-strong);
+    --font-weight-accordion-description: var(--font-weight-normal);
 
     /* Border radius — semantic (map to Tailwind's radius scale) */
     --border-radius-input: var(--mat-radius-xl);
@@ -70,6 +73,7 @@
     --border-radius-checkbox: var(--mat-radius-lg);
     --border-radius-control-inner: var(--mat-radius-md);
     --border-radius-calendar-cell: var(--border-radius-menu-item);
+    --border-radius-accordion: var(--border-radius-panel);
 
     /* Border width */
     --border-width-input: 1px;
@@ -81,6 +85,7 @@
     --shadow-dropdown: var(--mat-shadow-lg);
     --shadow-overlay: var(--mat-shadow-xl);
     --shadow-tooltip: var(--shadow-dropdown);
+    --shadow-accordion: var(--shadow-control);
 
     /* Tab buttons — container geometry (the inset around the pills and the
      * gap between them). */
@@ -96,6 +101,12 @@
 
     /* Calendar — edge of one day cell; the month grid is seven of these wide. */
     --calendar-cell-size: 2.25rem;
+
+    /* Accordion — inset of the header and content, and the gap between the
+     * items of the `separated` variant. */
+    --accordion-padding-x: 1.25rem;
+    --accordion-padding-y: 1rem;
+    --accordion-gap: 0.75rem;
 
     /* Ring — the focus/hover "glow" and the active/press inset. Color comes
      * from the per-component --color-*-ring tokens; these set the width. */
@@ -395,6 +406,20 @@
     --color-panel-border: var(--mat-color-gray-200);
     --color-panel-text: var(--mat-color-gray-900);
 
+    /* Accordion */
+    --color-accordion-bg: var(--color-panel-bg);
+    --color-accordion-border: var(--color-panel-border);
+    --color-accordion-divider: var(--color-accordion-border);
+    --color-accordion-title: var(--color-panel-text);
+    --color-accordion-title-disabled: var(--color-input-disabled-text);
+    --color-accordion-description: var(--color-input-description-text);
+    --color-accordion-content-text: var(--mat-color-gray-600);
+    --color-accordion-icon: var(--color-input-icon-button-icon);
+    --color-accordion-icon-hover: var(--color-accordion-title);
+    --color-accordion-header-bg-hover: var(--mat-color-gray-50);
+    --color-accordion-header-bg-active: var(--mat-color-gray-100);
+    --color-accordion-ring: var(--color-input-focus-ring);
+
     /* Modal */
     --color-modal-overlay: color-mix(in srgb, var(--mat-color-gray-400) 30%, transparent);
     --color-modal-bg: var(--mat-color-white);
@@ -677,6 +702,20 @@
     --color-panel-bg: var(--mat-color-stone-900);
     --color-panel-border: var(--mat-color-stone-700);
     --color-panel-text: var(--mat-color-stone-100);
+
+    /* Accordion */
+    --color-accordion-bg: var(--color-panel-bg);
+    --color-accordion-border: var(--color-panel-border);
+    --color-accordion-divider: var(--color-accordion-border);
+    --color-accordion-title: var(--color-panel-text);
+    --color-accordion-title-disabled: var(--color-input-disabled-text);
+    --color-accordion-description: var(--color-input-description-text);
+    --color-accordion-content-text: var(--mat-color-stone-300);
+    --color-accordion-icon: var(--color-input-icon-button-icon);
+    --color-accordion-icon-hover: var(--color-accordion-title);
+    --color-accordion-header-bg-hover: var(--mat-color-stone-800);
+    --color-accordion-header-bg-active: var(--mat-color-stone-700);
+    --color-accordion-ring: var(--color-input-focus-ring);
 
     /* Modal */
     --color-modal-overlay: color-mix(in srgb, var(--mat-color-black) 50%, transparent);
