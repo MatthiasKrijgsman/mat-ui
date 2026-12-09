@@ -9,6 +9,12 @@ export type DateSegment = {
 
 export type WeekStart = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
+/** Two days, in local time, with `start` never after `end`. */
+export type DateRange = {
+  start: Date;
+  end: Date;
+};
+
 export type DateLabels = {
   previous: string;
   next: string;
@@ -78,6 +84,12 @@ export const clampDate = (date: Date, min?: Date, max?: Date): Date => {
   if (max && date.getTime() > max.getTime()) return new Date(max);
   return date;
 };
+
+/** A range from two days in either order. */
+export const orderDateRange = (a: Date, b: Date): DateRange => a.getTime() <= b.getTime() ? { start: a, end: b } : { start: b, end: a };
+
+export const isValidDateRange = (range: DateRange | null | undefined): range is DateRange =>
+  !!range && isValidDate(range.start) && isValidDate(range.end);
 
 const pad = (value: number, length: number): string => String(value).padStart(length, '0');
 
@@ -291,17 +303,16 @@ export const editDateText = (
 };
 
 /** The segment under a caret position, with its range in the text. */
-export const dateSegmentAt = (segments: DateSegment[], text: string, caret: number): { type: DateSegmentType; start: number; end: number } => {
+export const dateSegmentAt = (segments: DateSegment[], text: string, caret: number): { type: DateSegmentType; index: number; start: number; end: number } => {
   const { values, cursorAt } = readDateText(segments, text);
   const { index } = cursorAt(caret);
   let start = 0;
   for (let i = 0; i < index; i++) start += values[i].length + segments[i].literal.length;
-  return { type: segments[index].type, start, end: start + values[index].length };
+  return { type: segments[index].type, index, start, end: start + values[index].length };
 };
 
-/** Parses masked text; null unless every segment is filled in and forms a real date. */
-export const parseDateText = (segments: DateSegment[], text: string): Date | null => {
-  const { values } = readDateText(segments, text);
+/* The date a run of segments spells out; null unless each is filled in and together they form a real date. */
+const dateFromValues = (segments: DateSegment[], values: string[]): Date | null => {
   if (values.some((value, index) => value.length !== segments[index].length)) return null;
 
   const now = new Date();
@@ -315,6 +326,10 @@ export const parseDateText = (segments: DateSegment[], text: string): Date | nul
   if (day < 1 || day > daysInMonth(year, month - 1)) return null;
   return makeDate(year, month - 1, day, hour, minute);
 };
+
+/** Parses masked text; null unless every segment is filled in and forms a real date. */
+export const parseDateText = (segments: DateSegment[], text: string): Date | null =>
+  dateFromValues(segments, readDateText(segments, text).values);
 
 /**
  * Finishes text the user left half-typed: pads single digits ("3-11-2025"),
@@ -352,4 +367,37 @@ export const stepDateSegment = (date: Date, type: DateSegmentType, amount: numbe
       return next;
     }
   }
+};
+
+/* ── Ranges ────────────────────────────────────────────────────────── */
+
+const RANGE_SEPARATOR = ' – ';
+
+/**
+ * The segments of a range field: the format twice, with the range separator
+ * as the literal between the two dates. Everything that works on masked text
+ * (`editDateText`, `completeDateText`, `dateSegmentAt`) takes them as they are.
+ */
+export const parseDateRangeFormat = (format: string): DateSegment[] => {
+  const start = parseDateFormat(format);
+  const end = start.map((segment) => ({ ...segment }));
+  start[start.length - 1].literal = RANGE_SEPARATOR;
+  return [...start, ...end];
+};
+
+/** Both dates of a range, or — with no `end` — the start and the separator, ready for the end to be typed. */
+export const formatDateRangeText = (segments: DateSegment[], start: Date, end: Date | null): string => {
+  const half = segments.length / 2;
+  const startText = formatDateText(segments.slice(0, half), start);
+  return end ? startText + formatDateText(segments.slice(half), end) : startText;
+};
+
+/** Reads range text as typed; each date is null until its half is filled in and forms a real date. */
+export const parseDateRangeText = (segments: DateSegment[], text: string): { start: Date | null; end: Date | null } => {
+  const { values } = readDateText(segments, text);
+  const half = segments.length / 2;
+  return {
+    start: dateFromValues(segments.slice(0, half), values.slice(0, half)),
+    end: dateFromValues(segments.slice(half), values.slice(half)),
+  };
 };

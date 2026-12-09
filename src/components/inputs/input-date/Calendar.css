@@ -17,8 +17,18 @@
 .calendar-cell-outside {
     @apply mat:text-[var(--color-calendar-text-outside)];
 }
+/* A day inside a range: it sits on the bar, so its hover darkens the bar rather than covering it. */
+.calendar-cell-in-range {
+    @apply mat:text-[var(--color-calendar-range-text)];
+    @apply mat:hover:bg-[var(--color-calendar-range-bg-hover)];
+    @apply mat:active:bg-[var(--color-calendar-range-bg-hover)];
+}
 .calendar-cell-today {
     @apply mat:border-[var(--color-calendar-cell-today-border)];
+}
+/* The far end of a range that is still being picked. */
+.calendar-cell-range-edge {
+    @apply mat:border-[var(--color-calendar-cell-selected-bg)];
 }
 .calendar-cell-selected {
     @apply mat:bg-[var(--color-calendar-cell-selected-bg)];
@@ -30,4 +40,32 @@
     @apply mat:text-[var(--color-calendar-text-disabled)];
     @apply mat:hover:bg-transparent;
     @apply mat:active:bg-transparent;
+}
+/* The bar between the two days of a range. */
+.calendar-range-bar {
+    @apply mat:bg-[var(--color-calendar-range-bg)];
+}
+
+/* Time wheels (InputDateTime). The lens is the bar holding the selected time;
+ * the -empty modifiers show it before there is a time to select. */
+.time-wheel {
+    @apply mat:ring-[var(--color-calendar-cell-ring)];
+}
+.time-wheel-option {
+    @apply mat:text-[var(--color-calendar-text)];
+}
+.time-wheel-option-disabled {
+    @apply mat:text-[var(--color-calendar-text-disabled)];
+}
+.time-wheel-lens {
+    @apply mat:bg-[var(--color-calendar-cell-selected-bg)];
+}
+.time-wheel-lens-empty {
+    @apply mat:bg-[var(--color-calendar-cell-bg-hover)];
+}
+.time-wheel-lens-text {
+    @apply mat:text-[var(--color-calendar-cell-selected-text)];
+}
+.time-wheel-lens-text-empty {
+    @apply mat:text-[var(--color-calendar-text)];
 }

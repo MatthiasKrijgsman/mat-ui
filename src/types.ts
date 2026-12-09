@@ -12,8 +12,10 @@ export type { InputColorProps, Size as InputColorSize } from "./components/input
 export type { ColorSwatchProps } from "./components/inputs/ColorSwatch.tsx";
 export type { InputDateProps, Size as InputDateSize } from "./components/inputs/input-date/InputDate.tsx";
 export type { InputDateTimeProps, Size as InputDateTimeSize } from "./components/inputs/input-date/InputDateTime.tsx";
+export type { InputDateRangeProps, Size as InputDateRangeSize } from "./components/inputs/input-date/InputDateRange.tsx";
 export type { CalendarProps } from "./components/inputs/input-date/Calendar.tsx";
-export type { DateLabels, WeekStart } from "./util/date.util.ts";
+export type { CalendarRangeProps } from "./components/inputs/input-date/CalendarRange.tsx";
+export type { DateLabels, DateRange, WeekStart } from "./util/date.util.ts";
 export type { InputPasswordProps } from "./components/inputs/InputPassword.tsx";
 export type { InputRangeProps, Size as InputRangeSize } from "./components/inputs/InputRange.tsx";
 export type { InputTextAreaProps, Size as InputTextAreaSize } from "./components/inputs/InputTextArea.tsx";
