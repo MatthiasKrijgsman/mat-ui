@@ -358,7 +358,7 @@
     --color-dropdown-item-ring: color-mix(in srgb, var(--mat-color-gray-900) 10%, transparent);
     --color-dropdown-group-label: var(--mat-color-gray-500);
 
-    /* Calendar (date picker of InputDate / InputDateTime) */
+    /* Calendar (date picker of InputDate / InputDateTime / InputDateRange) and the time wheels */
     --color-calendar-text: var(--color-dropdown-item-text);
     --color-calendar-text-muted: var(--mat-color-gray-500);
     --color-calendar-text-outside: var(--mat-color-gray-400);
@@ -372,6 +372,9 @@
     --color-calendar-cell-selected-bg-hover: var(--color-button-primary-bg-hover);
     --color-calendar-cell-selected-bg-active: var(--color-button-primary-bg-active);
     --color-calendar-cell-selected-text: var(--color-button-primary-text);
+    --color-calendar-range-bg: color-mix(in srgb, var(--color-calendar-cell-selected-bg) 14%, transparent);
+    --color-calendar-range-bg-hover: color-mix(in srgb, var(--color-calendar-cell-selected-bg) 26%, transparent);
+    --color-calendar-range-text: var(--color-calendar-text);
 
     /* Tab buttons */
     --color-tab-text: var(--mat-color-gray-900);
@@ -655,7 +658,7 @@
     --color-dropdown-item-ring: color-mix(in srgb, var(--mat-color-stone-100) 10%, transparent);
     --color-dropdown-group-label: var(--mat-color-stone-400);
 
-    /* Calendar (date picker of InputDate / InputDateTime) */
+    /* Calendar (date picker of InputDate / InputDateTime / InputDateRange) and the time wheels */
     --color-calendar-text: var(--color-dropdown-item-text);
     --color-calendar-text-muted: var(--mat-color-stone-400);
     --color-calendar-text-outside: var(--mat-color-stone-500);
@@ -669,6 +672,9 @@
     --color-calendar-cell-selected-bg-hover: var(--color-button-primary-bg-hover);
     --color-calendar-cell-selected-bg-active: var(--color-button-primary-bg-active);
     --color-calendar-cell-selected-text: var(--color-button-primary-text);
+    --color-calendar-range-bg: color-mix(in srgb, var(--color-calendar-cell-selected-bg) 14%, transparent);
+    --color-calendar-range-bg-hover: color-mix(in srgb, var(--color-calendar-cell-selected-bg) 26%, transparent);
+    --color-calendar-range-text: var(--color-calendar-text);
 
     /* Tab buttons */
     --color-tab-text: var(--mat-color-stone-100);

@@ -173,7 +173,7 @@ Font weights resolve through a three-step base scale; the semantic tokens below 
 | `--font-weight-table-header` | `Table` header cells, `TableEmpty` title | `--font-weight-medium` |
 | `--font-weight-table-cell` | `Table` body cells | `--font-weight-normal` |
 | `--font-weight-calendar-title` | `Calendar` header (month / year) and its "Today" button | `--font-weight-strong` |
-| `--font-weight-calendar-cell` | `Calendar` days, months, years, weekday names and the time options | `--font-weight-medium` |
+| `--font-weight-calendar-cell` | `Calendar` days, months, years, weekday names and the time wheels | `--font-weight-medium` |
 | `--font-weight-accordion-title` | `AccordionItem` title | `--font-weight-strong` |
 | `--font-weight-accordion-description` | `AccordionItem` description (the line under the title) | `--font-weight-normal` |
 
@@ -186,7 +186,7 @@ Font weights resolve through a three-step base scale; the semantic tokens below 
 | `--font-size-error` | `InputError` size | `var(--mat-text-sm)` |
 | `--font-size-tab-count` | `TabButtons` / `Tabs` count chip size | `var(--mat-text-xs)` |
 | `--font-size-calendar-title` | `Calendar` header and "Today" button size | `var(--mat-text-sm)` |
-| `--font-size-calendar-cell` | `Calendar` days, months, years and time options | `var(--mat-text-sm)` |
+| `--font-size-calendar-cell` | `Calendar` days, months, years and the time wheels | `var(--mat-text-sm)` |
 | `--font-size-calendar-weekday` | `Calendar` weekday names | `var(--mat-text-xs)` |
 | `--font-size-accordion-title` | `AccordionItem` title size (the description uses `--font-size-description`) | `var(--mat-text-base)` |
 | `--font-size-tooltip` | `Tooltip` text size — **opt-in**: undeclared by default, the tooltip inherits the surrounding text size | *(inherit)* |
@@ -212,7 +212,7 @@ Semantic radius tokens map onto Tailwind's radius scale. Override a token to cha
 | `--border-radius-tooltip` | `Tooltip` panel | `var(--border-radius-dropdown)` |
 | `--border-radius-checkbox` | `InputCheck` box | `var(--mat-radius-lg)` |
 | `--border-radius-control-inner` | Color swatch and picker bars in `InputColor` | `var(--mat-radius-md)` |
-| `--border-radius-calendar-cell` | `Calendar` days, months, years, header buttons and time options | `var(--border-radius-menu-item)` |
+| `--border-radius-calendar-cell` | `Calendar` days, months, years and header buttons, the ends of a range's bar, and the time wheels' lens | `var(--border-radius-menu-item)` |
 | `--border-radius-accordion` | `Accordion` panel (`default`), each item's panel (`separated`) | `var(--border-radius-panel)` |
 
 > `ButtonIconRound`, the toggle track/thumb, and radio dots are intentionally fully round (`rounded-full`) and are not tokenized.
@@ -238,7 +238,7 @@ Semantic radius tokens map onto Tailwind's radius scale. Override a token to cha
 | `--tab-container-gap` | Gap between `TabButtons` pills | `0.25rem` |
 | `--tooltip-padding-x` | `Tooltip` panel horizontal padding | `0.75rem` |
 | `--tooltip-padding-y` | `Tooltip` panel vertical padding | `0.75rem` |
-| `--calendar-cell-size` | Edge of one `Calendar` day cell — the month grid is seven of these wide, the time options one high | `2.25rem` |
+| `--calendar-cell-size` | Edge of one `Calendar` day cell — the month grid is seven of these wide; a time wheel option is one high and the wheel six | `2.25rem` |
 | `--accordion-padding-x` | `AccordionItem` header and content side padding (not used by the `plain` variant, which sits flush) | `1.25rem` |
 | `--accordion-padding-y` | `AccordionItem` header top/bottom padding, and the space below the open content | `1rem` |
 | `--accordion-gap` | Gap between the items of a `separated` accordion | `0.75rem` |
@@ -258,7 +258,7 @@ Controls share a consistent interaction model: a focus/hover "glow" ring, a thin
 
 ### Control sizing
 
-`Button`, `ButtonIconSquare`, `ButtonIconRound`, `Input`, `InputColor`, `InputDate`, `InputDateTime`, `InputRange`, `InputTextArea`, `InputSelectNative`, `InputSelect`, `InputSelectSearchable`, and `InputSelectSearchableAsync` accept a `size?: 'sm' | 'md' | 'lg'` prop (default `'md'`) and read their dimensions from a single shared scale. Override these to adjust heights, padding, font size, and icon sizing consistently across all controls. Replace `{size}` with `sm`, `md`, or `lg`.
+`Button`, `ButtonIconSquare`, `ButtonIconRound`, `Input`, `InputColor`, `InputDate`, `InputDateTime`, `InputDateRange`, `InputRange`, `InputTextArea`, `InputSelectNative`, `InputSelect`, `InputSelectSearchable`, and `InputSelectSearchableAsync` accept a `size?: 'sm' | 'md' | 'lg'` prop (default `'md'`) and read their dimensions from a single shared scale. Override these to adjust heights, padding, font size, and icon sizing consistently across all controls. Replace `{size}` with `sm`, `md`, or `lg`.
 
 | Token | Description | sm · md · lg defaults |
 |-------|-------------|------------------------|
@@ -310,7 +310,7 @@ Each button variant (`primary`, `white`, `black`, `transparent`, `secondary`, `t
 | `--color-input-ring-error` | Ring color in error state | `rgb(220 38 38 / 0.2)` |
 | `--color-input-icon` | Leading icon color | `rgb(17 24 39 / 0.6)` |
 
-Field-like inputs (`Input`, `InputPassword`, `InputTextArea`, `InputColor`, `InputDate`, `InputDateTime`, `InputLexical`, `InputFileSingle`, and the whole select family) also accept `variant?: 'default' | 'flat'`. The `flat` variant drops the control shadow and swaps in a soft fill whose border matches the background:
+Field-like inputs (`Input`, `InputPassword`, `InputTextArea`, `InputColor`, `InputDate`, `InputDateTime`, `InputDateRange`, `InputLexical`, `InputFileSingle`, and the whole select family) also accept `variant?: 'default' | 'flat'`. The `flat` variant drops the control shadow and swaps in a soft fill whose border matches the background:
 
 | Token | Description | Light default |
 |-------|-------------|---------------|
@@ -373,14 +373,16 @@ The picker has an **eyedropper** button beside its rails that samples a color fr
 
 ### Color — date inputs & calendar
 
-`InputDate` and `InputDateTime` are masked text fields with a calendar popover; the field itself uses the `--color-input-*` tokens and the popover panel the `--color-dropdown-*` ones.
+`InputDate`, `InputDateTime` and `InputDateRange` are masked text fields with a calendar popover; the field itself uses the `--color-input-*` tokens and the popover panel the `--color-dropdown-*` ones.
 
 ```tsx
 const [date, setDate] = useState<Date | null>(null);
+const [stay, setStay] = useState<DateRange | null>(null);
 
 <InputDate label="Date of birth" value={date} onChange={setDate} />
 <InputDateTime label="Hearing" value={date} onChange={setDate} minuteStep={15} min={new Date()} />
 <InputDate format="MM/dd/yyyy" locale="en-US" weekStartsOn={0} name="due" />
+<InputDateRange label="Stay" value={stay} onChange={setStay} min={new Date()} />
 ```
 
 - **Value** is a `Date | null` in local time (`InputDate` gives midnight). It is `null` while the field is empty or holds an incomplete or out-of-range date; `value` / `defaultValue` make it controlled or uncontrolled. With a `name`, a hidden input submits `YYYY-MM-DD` (or `YYYY-MM-DDTHH:mm`) like a native date input.
@@ -389,23 +391,34 @@ const [date, setDate] = useState<Date | null>(null);
 - **Keyboard**: `↑` / `↓` step the segment under the caret, `Alt+↓` moves into the calendar (arrows, `PageUp` / `PageDown`, `Home` / `End`, `Enter`), `Esc` closes it.
 - **`locale`**, **`weekStartsOn`** and **`labels`** localise the calendar; `min` / `max` bound both typing and picking.
 
-`Calendar` is exported on its own too. When you render it on the server, pass a `locale` — the default is the runtime's, which can differ between server and browser.
+**`InputDateTime`** adds two time wheels beside the calendar — hours and minutes turning behind one lens that holds the selected time. Drag or flick a wheel, scroll it, click a time to roll to it, or focus it and use `↑` / `↓` / `Home` / `End`. `minuteStep` (default `5`) sets the minute wheel's options; typing is not restricted by it. The wheels reuse the calendar tokens: the lens is the selected-cell colours, and with `prefers-reduced-motion` they jump instead of roll.
+
+**`InputDateRange`** holds two dates in one field (`dd-mm-yyyy – dd-mm-yyyy`) and takes the same `format`, `min` / `max`, `locale`, `weekStartsOn` and `labels` props as `InputDate`.
+
+- **Value** is a `DateRange | null` — `{ start: Date; end: Date }`, both at local midnight, `start` never after `end` — and `null` until both dates are complete. With a `name`, the hidden input submits `YYYY-MM-DD/YYYY-MM-DD`.
+- **Picking**: the first click in the calendar sets one end and the second the other, in either order; in between, a bar previews the range up to the pointer (or the focused day, from the keyboard). After the first click the field reads `03-11-2025 – `, so the end can just as well be typed.
+- **Typing** works as in `InputDate`, straight through both dates; a range typed back to front is put in order. `↑` / `↓` step the segment under the caret, and an end stepped past the other takes it along.
+
+`Calendar` and `CalendarRange` are exported on their own too (`CalendarRange` takes a `DateRange` value and calls `onChange` once both days are picked). When you render them on the server, pass a `locale` — the default is the runtime's, which can differ between server and browser.
 
 | Token | Description | Light default |
 |-------|-------------|---------------|
 | `--color-calendar-text` | Day, month, year and header text | `var(--color-dropdown-item-text)` |
 | `--color-calendar-text-muted` | Weekday names | `#6b7280` |
 | `--color-calendar-text-outside` | Days of the previous / next month | `#9ca3af` |
-| `--color-calendar-text-disabled` | Days, months, years and times outside `min` / `max` | `#d1d5db` |
-| `--color-calendar-divider` | Rules above "Today" and beside the time columns | `var(--color-dropdown-border)` |
-| `--color-calendar-cell-bg-hover` | Cell background on hover | `var(--color-dropdown-item-bg-hover)` |
+| `--color-calendar-text-disabled` | Days, months, years and time wheel options outside `min` / `max` | `#d1d5db` |
+| `--color-calendar-divider` | Rules above "Today" and beside the time wheels | `var(--color-dropdown-border)` |
+| `--color-calendar-cell-bg-hover` | Cell background on hover; the time wheels' lens before a time is set | `var(--color-dropdown-item-bg-hover)` |
 | `--color-calendar-cell-bg-active` | Cell background on press | `var(--color-dropdown-item-bg-active)` |
-| `--color-calendar-cell-ring` | Cell keyboard-focus ring | `var(--color-dropdown-item-ring)` |
+| `--color-calendar-cell-ring` | Keyboard-focus ring of a cell or a time wheel | `var(--color-dropdown-item-ring)` |
 | `--color-calendar-cell-today-border` | Outline marking today | `var(--color-button-primary-bg)` |
-| `--color-calendar-cell-selected-bg` | Selected day / month / year / time | `var(--color-button-primary-bg)` |
+| `--color-calendar-cell-selected-bg` | Selected day / month / year, both ends of a range, and the time wheels' lens | `var(--color-button-primary-bg)` |
 | `--color-calendar-cell-selected-bg-hover` | Selected cell on hover | `var(--color-button-primary-bg-hover)` |
 | `--color-calendar-cell-selected-bg-active` | Selected cell on press | `var(--color-button-primary-bg-active)` |
-| `--color-calendar-cell-selected-text` | Selected cell text | `var(--color-button-primary-text)` |
+| `--color-calendar-cell-selected-text` | Selected cell text; the time inside the wheels' lens | `var(--color-button-primary-text)` |
+| `--color-calendar-range-bg` | The bar between the two days of a range | `color-mix(in srgb, var(--color-calendar-cell-selected-bg) 14%, transparent)` |
+| `--color-calendar-range-bg-hover` | A day inside the range on hover / press | `color-mix(in srgb, var(--color-calendar-cell-selected-bg) 26%, transparent)` |
+| `--color-calendar-range-text` | Text of the days inside the range | `var(--color-calendar-text)` |
 
 ### Color — select options
 

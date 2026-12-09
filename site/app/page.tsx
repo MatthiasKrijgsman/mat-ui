@@ -10,6 +10,7 @@ import {
   ButtonIconRound,
   ButtonIconSquare,
   Calendar,
+  CalendarRange,
   ColorPicker,
   ColorSwatch,
   Divider,
@@ -22,6 +23,7 @@ import {
   InputCheck,
   InputColor,
   InputDate,
+  InputDateRange,
   InputDateTime,
   InputFileMultiple,
   InputFileSingle,
@@ -55,6 +57,7 @@ import {
   type SelectItem,
   type TableColumnDef,
   type TableSortState,
+  type DateRange,
 } from "@matthiaskrijgsman/mat-ui";
 import {
   IconArchive,
@@ -220,6 +223,8 @@ export default function Page() {
   const [ date, setDate ] = useState<Date | null>(null);
   const [ dateTime, setDateTime ] = useState<Date | null>(() => new Date(2026, 9, 14, 14, 30));
   const [ calendarDate, setCalendarDate ] = useState<Date | null>(null);
+  const [ dateRange, setDateRange ] = useState<DateRange | null>(() => ({ start: new Date(2026, 9, 12), end: new Date(2026, 9, 23) }));
+  const [ calendarRange, setCalendarRange ] = useState<DateRange | null>(() => ({ start: new Date(2026, 9, 7), end: new Date(2026, 9, 20) }));
   // Bounds for the min/max demo: today up to 30 days ahead
   const [ dateBounds ] = useState(() => {
     const min = new Date();
@@ -592,8 +597,8 @@ export default function Page() {
           {/* Dates */ }
           <section id={ 'dates' } className={ 'flex flex-col gap-6 scroll-mt-24' }>
             <h2>Dates</h2>
-            <div>Masked date and date-time fields with a calendar popover. Type digits and the separators fill themselves in, step a segment with the arrow keys, or pick from the calendar — the value is a plain <code>Date</code>.</div>
-            <ShowcaseImportPath path={ `import { InputDate, InputDateTime, Calendar } from "@matthiaskrijgsman/mat-ui"` }/>
+            <div>Masked date, date-time and date-range fields with a calendar popover. Type digits and the separators fill themselves in, step a segment with the arrow keys, or pick from the calendar — the value is a plain <code>Date</code>, or a <code>{ '{ start, end }' }</code> pair of them for a range.</div>
+            <ShowcaseImportPath path={ `import { InputDate, InputDateTime, InputDateRange, Calendar, CalendarRange } from "@matthiaskrijgsman/mat-ui"` }/>
             <Panel>
               <ShowcaseSection title={ 'Date' } layout={ 'vertical' } narrow={ true }>
                 <InputDate
@@ -608,9 +613,28 @@ export default function Page() {
               <ShowcaseSection title={ 'Date & time' } layout={ 'vertical' } narrow={ true }>
                 <InputDateTime
                   label={ 'Hearing' }
-                  description={ dateTime ? `${ dateTime.toDateString() } ${ dateTime.toTimeString().slice(0, 5) }` : 'No date set.' }
+                  description={ dateTime ? `${ dateTime.toDateString() } ${ dateTime.toTimeString().slice(0, 5) } — drag, scroll or flick the wheels, or click a time to roll to it.` : 'No date set.' }
                   value={ dateTime }
                   onChange={ setDateTime }
+                  className={ 'w-full' }
+                />
+              </ShowcaseSection>
+              <Divider/>
+              <ShowcaseSection title={ 'Date range' } layout={ 'vertical' } narrow={ true }>
+                <InputDateRange
+                  label={ 'Stay' }
+                  description={ dateRange
+                    ? `${ dateRange.start.toDateString() } – ${ dateRange.end.toDateString() } (${ Math.round((dateRange.end.getTime() - dateRange.start.getTime()) / 86400000) + 1 } days)`
+                    : 'Click a first and a last day in the calendar, or type both dates.' }
+                  value={ dateRange }
+                  onChange={ setDateRange }
+                  className={ 'w-full' }
+                />
+                <InputDateRange
+                  label={ 'Within the next 30 days' }
+                  description={ 'min / max bound both ends of the range.' }
+                  min={ dateBounds.min }
+                  max={ dateBounds.max }
                   className={ 'w-full' }
                 />
               </ShowcaseSection>
@@ -651,6 +675,10 @@ export default function Page() {
               <ShowcaseSection title={ 'Standalone calendar' } layout={ 'vertical' } narrow={ true }>
                 {/* Rendered on the server too, so the locale is pinned — the browser's default would not match the prerendered HTML */ }
                 <Calendar value={ calendarDate } onChange={ setCalendarDate } locale={ 'en-GB' }/>
+              </ShowcaseSection>
+              <Divider/>
+              <ShowcaseSection title={ 'Standalone range calendar' } layout={ 'vertical' } narrow={ true }>
+                <CalendarRange value={ calendarRange } onChange={ setCalendarRange } locale={ 'en-GB' }/>
               </ShowcaseSection>
             </Panel>
           </section>
