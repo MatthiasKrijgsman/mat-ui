@@ -88,6 +88,85 @@ document.documentElement.classList.toggle('dark', prefersDark);
 
 All components adapt automatically — no additional props or configuration needed.
 
+## Localisation
+
+Every piece of text the kit renders on its own — placeholders, button text and accessible names — is English by default. Wrap your app (or any part of it) in a `LocaleProvider` to replace it:
+
+```tsx
+import { LocaleProvider, type LocaleMessagesOverride } from "@matthiaskrijgsman/mat-ui";
+
+// Keep this stable (module constant or useMemo): a new object on every
+// render re-renders every component below the provider.
+const messages: LocaleMessagesOverride = {
+  select: {
+    search: 'Zoeken',
+    more: (count) => `+${ count } meer`,
+  },
+  file: {
+    noFileChosen: 'Geen bestand gekozen',
+    choose: 'Kiezen',
+  },
+  date: {
+    today: 'Vandaag',
+  },
+};
+
+function App() {
+  return (
+    <LocaleProvider locale={'nl-NL'} messages={messages}>
+      {/* … */}
+    </LocaleProvider>
+  );
+}
+```
+
+- **`messages`** is partial at every level — anything you leave out keeps its current text. Messages that depend on a value are functions, so a translation can reorder the sentence or pluralise.
+- **`locale`** is a BCP 47 tag. It drives the calendar's month and weekday names and the decimal separator of file sizes. Leave it out and calendars keep following the browser.
+- **The provider is optional.** Without one, nothing changes.
+- **Props still win.** A label set on a component (`placeholder`, `buttonText`, `title`, `removeLabel`, `eyeDropperLabel`, a date input's `labels` / `locale`) takes precedence over the provider, so existing code keeps rendering exactly what it rendered before.
+- **Providers nest.** An inner provider starts from the outer one's locale and messages and overrides only what it is given.
+
+Using an i18n library? Build the messages from its `t` function and memoise on the language:
+
+```tsx
+const { t, i18n } = useTranslation();
+const messages = useMemo<LocaleMessagesOverride>(() => ({
+  select: { search: t('search'), more: (count) => t('more', { count }) },
+}), [ t ]);
+
+<LocaleProvider locale={i18n.language} messages={messages}>…</LocaleProvider>
+```
+
+`useLocale()` returns the resolved `{ locale, messages }` for your own components, and `defaultMessages` is the built-in English set.
+
+### Message reference
+
+| Group | Key | Default | Used by |
+|-------|-----|---------|---------|
+| `badge` | `remove` | `Remove` | `Badge` × button (accessible name) |
+| `tags` | `remove(tag)` | `Remove ${tag}` | `InputTags` × buttons (accessible name) |
+| `select` | `search` | `Search` | Search field in `InputSelectSearchable`, `InputSelectSearchableAsync`, `InputSelectMultiple` |
+| `select` | `more(count)` | `+${count} more` | `InputSelectMultiple` with `singleLine` |
+| `colorPicker` | `eyeDropper` | `Pick a color from the screen` | `ColorPicker` / `InputColor` eyedropper button |
+| `file` | `noFileChosen` | `No file chosen` | `InputFileSingle` |
+| `file` | `choose` | `Choose` | `InputFileSingle` button |
+| `file` | `dropFiles` | `Drop files here` | `InputFileMultiple` |
+| `file` | `removeFile` | `Remove file` | `UploadFileTile` × button (accessible name) |
+| `file` | `unitByte`, `unitKilobyte`, `unitMegabyte`, `unitGigabyte` | `B`, `KB`, `MB`, `GB` | `UploadFileTile` file size |
+| `date` | `previous`, `next` | `Previous`, `Next` | Calendar navigation buttons (accessible names) |
+| `date` | `today` | `Today` | Calendar "today" button |
+| `date` | `changeView` | `Change view` | Calendar title button (accessible name) |
+| `date` | `openCalendar` | `Open calendar` | Date input icon button (accessible name) |
+| `date` | `hours`, `minutes` | `Hours`, `Minutes` | `InputDateTime` time wheels (accessible names) |
+| `lexical` | `paragraph`, `heading(level)` | `Paragraph`, `Heading ${level}` | Block type menu |
+| `lexical` | `bold`, `italic`, `underline` | `Bold`, `Italic`, `Underline` | Format buttons (accessible names) |
+| `lexical` | `alignLeft`, `alignCenter`, `alignRight` | `Align left`, `Align center`, `Align right` | Align buttons (accessible names) |
+| `lexical` | `bulletList`, `numberedList` | `Bullet list`, `Numbered list` | List buttons (accessible names) |
+| `lexical` | `link`, `linkPrompt` | `Link`, `Enter URL` | Link button and its URL prompt |
+| `lexical` | `undo`, `redo` | `Undo`, `Redo` | History buttons (accessible names) |
+| `lexical` | `more` | `More` | Toolbar overflow button (accessible name) |
+| `lexical` | `defaultOption` | `Default` | `LexicalToolbarSelect` trigger while no value is set |
+
 ## Theming with design tokens
 
 Every visual property in mat-ui — color, shape, type, elevation and size — is driven by CSS custom properties (design tokens) defined on `:root`. There is no Tailwind config to fork and no component props to thread: you retheme the whole kit by overriding tokens in your own CSS, after importing the stylesheet.

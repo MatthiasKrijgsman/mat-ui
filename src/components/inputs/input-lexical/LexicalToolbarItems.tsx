@@ -11,6 +11,7 @@ import {
   LexicalToolbarDivider,
   LexicalToolbarRowDivider,
 } from "@/components/inputs/input-lexical/LexicalToolbarDivider.tsx";
+import { useLocale } from "@/locale/use-locale.ts";
 
 export type LexicalToolbarItemsProps = {
   children: React.ReactNode;
@@ -44,6 +45,7 @@ const flattenItems = (nodes: React.ReactNode): React.ReactNode[] => {
 export const LexicalToolbarItems = (props: LexicalToolbarItemsProps) => {
   const { children, collapsible = true } = props;
   const { state, tone } = useLexicalToolbar();
+  const { messages } = useLocale();
   const items = flattenItems(children);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -207,7 +209,7 @@ export const LexicalToolbarItems = (props: LexicalToolbarItemsProps) => {
             trigger={
               <button
                 type={ "button" }
-                aria-label={ "More" }
+                aria-label={ messages.lexical.more }
                 onMouseDown={ (event) => event.preventDefault() }
                 className={ classNames(
                   "lexical-tb-btn mat:h-8 mat:w-8 mat:shrink-0",

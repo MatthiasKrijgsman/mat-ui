@@ -115,6 +115,11 @@ export { usePopover } from "./popover/use-popover.tsx";
 export { useSelectPopover } from "./popover/use-select-popover.tsx";
 export { PopoverBase } from "./popover/PopoverBase.tsx";
 
+// Internationalisation
+export { LocaleProvider } from "./locale/LocaleProvider.tsx";
+// eslint-disable-next-line react-refresh/only-export-components
+export { useLocale, LocaleContext, defaultMessages } from "./locale/use-locale.ts";
+
 // Dev/test components (optional)
 export { Test } from "./components/Test.tsx";
 

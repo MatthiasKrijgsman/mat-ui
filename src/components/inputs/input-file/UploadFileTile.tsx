@@ -3,6 +3,7 @@ import { IconCircleCheckFilled, IconExclamationCircleFilled, IconX } from "@tabl
 import { classNames } from "@/util/classnames.util.ts";
 import { Spinner } from "@/spinner/Spinner.tsx";
 import { ButtonIconSquare } from "@/components/button-icon-square/ButtonIconSquare.tsx";
+import { type LocaleMessages, useLocale } from "@/locale/use-locale.ts";
 
 
 export type UploadFileTileProps = {
@@ -15,11 +16,15 @@ export type UploadFileTileProps = {
 }
 
 
-const formatBytes = (bytes: number): string => {
-  if (bytes < 1024) return `${ bytes } B`;
-  if (bytes < 1024 * 1024) return `${ (bytes / 1024).toFixed(1) } KB`;
-  if (bytes < 1024 * 1024 * 1024) return `${ (bytes / (1024 * 1024)).toFixed(1) } MB`;
-  return `${ (bytes / (1024 * 1024 * 1024)).toFixed(1) } GB`;
+/* Without a provider locale the number keeps its plain `1.5` form, whatever the browser's locale. */
+const formatBytes = (bytes: number, units: LocaleMessages['file'], locale: string | undefined): string => {
+  const decimal = (value: number) => locale
+    ? new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value)
+    : value.toFixed(1);
+  if (bytes < 1024) return `${ bytes } ${ units.unitByte }`;
+  if (bytes < 1024 * 1024) return `${ decimal(bytes / 1024) } ${ units.unitKilobyte }`;
+  if (bytes < 1024 * 1024 * 1024) return `${ decimal(bytes / (1024 * 1024)) } ${ units.unitMegabyte }`;
+  return `${ decimal(bytes / (1024 * 1024 * 1024)) } ${ units.unitGigabyte }`;
 };
 
 
@@ -33,6 +38,8 @@ export const UploadFileTile = (props: UploadFileTileProps) => {
     onRemove,
     className,
   } = props;
+
+  const { locale, messages } = useLocale();
 
   const showStatus = isUploading || isUploaded || !!error;
 
@@ -63,7 +70,7 @@ export const UploadFileTile = (props: UploadFileTileProps) => {
       </div>
 
       <div className={ 'mat:shrink-0 mat:text-sm mat:text-[var(--color-input-description-text)]' }>
-        { formatBytes(file.size) }
+        { formatBytes(file.size, messages.file, locale) }
       </div>
 
       { onRemove && (
@@ -72,7 +79,7 @@ export const UploadFileTile = (props: UploadFileTileProps) => {
           size={ 'sm' }
           Icon={ IconX }
           onClick={ onRemove }
-          aria-label={ 'Remove file' }
+          aria-label={ messages.file.removeFile }
           className={ 'mat:shrink-0' }
         />
       ) }

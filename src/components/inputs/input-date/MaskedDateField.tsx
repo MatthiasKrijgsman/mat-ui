@@ -21,7 +21,8 @@ import {
   sizePaddingRightWithTrayClasses,
   sizePaddingRightWithTrayTwoClasses,
 } from "@/control-size/control-size.util.ts";
-import { type DateLabels, type DateSegment, dateSegmentAt, defaultDateLabels, editDateText } from "@/util/date.util.ts";
+import { type DateLabels, type DateSegment, dateSegmentAt, editDateText } from "@/util/date.util.ts";
+import { useLocale } from "@/locale/use-locale.ts";
 
 
 export type Size = 'sm' | 'md' | 'lg';
@@ -33,6 +34,7 @@ export type MaskedDateFieldBaseProps = Omit<React.InputHTMLAttributes<HTMLInputE
   error?: string | React.ReactNode;
   size?: Size;
   variant?: InputVariant;
+  /** Overrides individual `date` messages for this field and its picker. */
   labels?: Partial<DateLabels>;
   ref?: React.Ref<HTMLInputElement>;
 }
@@ -106,7 +108,8 @@ export const MaskedDateField = <V, >(props: MaskedDateFieldProps<V>) => {
     ...rest
   } = props;
 
-  const labels = { ...defaultDateLabels, ...labelsProp };
+  const { messages } = useLocale();
+  const labels = { ...messages.date, ...labelsProp };
 
   const [internalValue, setInternalValue] = useState<V | null>(defaultValue ?? null);
   const rawValue = value !== undefined ? value : internalValue;

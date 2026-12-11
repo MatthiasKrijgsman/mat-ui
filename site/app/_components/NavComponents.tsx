@@ -25,6 +25,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'table', label: 'Table' },
   { id: 'auto-scroll', label: 'Auto scroll' },
   { id: 'spinner', label: 'Spinner' },
+  { id: 'localisation', label: 'Localisation' },
 ];
 
 const ACTIVE_OFFSET = 100;

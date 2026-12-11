@@ -10,18 +10,19 @@ import {
   type LexicalBlockType,
   useLexicalToolbar,
 } from "@/components/inputs/input-lexical/use-lexical-toolbar.ts";
+import { useLocale } from "@/locale/use-locale.ts";
 
-const OPTIONS: { value: LexicalBlockType; label: string }[] = [
-  { value: "paragraph", label: "Paragraph" },
-  { value: "h1", label: "Heading 1" },
-  { value: "h2", label: "Heading 2" },
-  { value: "h3", label: "Heading 3" },
-  { value: "h4", label: "Heading 4" },
-];
+const HEADING_LEVELS = [ 1, 2, 3, 4 ] as const;
 
 export const LexicalBlockTypeSelect = () => {
   const [ editor ] = useLexicalComposerContext();
   const { state, tone } = useLexicalToolbar();
+  const { messages } = useLocale();
+
+  const options: { value: LexicalBlockType; label: string }[] = [
+    { value: "paragraph", label: messages.lexical.paragraph },
+    ...HEADING_LEVELS.map((level) => ({ value: `h${ level }` as const, label: messages.lexical.heading(level) })),
+  ];
 
   const applyBlockType = (blockType: LexicalBlockType) => {
     editor.update(() => {
@@ -37,7 +38,7 @@ export const LexicalBlockTypeSelect = () => {
     });
   };
 
-  const current = OPTIONS.find((option) => option.value === state.blockType) ?? OPTIONS[0];
+  const current = options.find((option) => option.value === state.blockType) ?? options[0];
 
   return (
     <DropdownMenu
@@ -57,7 +58,7 @@ export const LexicalBlockTypeSelect = () => {
         </button>
       }
     >
-      { OPTIONS.map((option) => (
+      { options.map((option) => (
         <DropdownButton
           key={ option.value }
           Icon={ option.value === state.blockType ? IconCheck : undefined }

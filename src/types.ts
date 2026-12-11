@@ -90,6 +90,10 @@ export type { TableColumnDef, TableProps, TableSortDirection, TableSortState } f
 export type { TableColumnHeadProps } from "./table/TableColumnHead.tsx";
 export type { TableEmptyProps } from "./table/TableEmpty.tsx";
 
+// Internationalisation
+export type { LocaleProviderProps } from "./locale/LocaleProvider.tsx";
+export type { LocaleMessages, LocaleMessagesOverride, LocaleContextType } from "./locale/use-locale.ts";
+
 // Popover suite
 export type { DropdownButtonProps } from "./components/dropdown-menu/DropdownButton.tsx";
 export type { DropdownButtonGroupProps } from "./components/dropdown-menu/DropdownButtonGroup.tsx";

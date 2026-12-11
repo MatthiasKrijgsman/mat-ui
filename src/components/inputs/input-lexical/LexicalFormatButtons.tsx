@@ -3,10 +3,12 @@ import { FORMAT_TEXT_COMMAND } from "lexical";
 import { IconBold, IconItalic, IconUnderline } from "@tabler/icons-react";
 import { LexicalToolbarButton } from "@/components/inputs/input-lexical/LexicalToolbarButton.tsx";
 import { useLexicalToolbar } from "@/components/inputs/input-lexical/use-lexical-toolbar.ts";
+import { useLocale } from "@/locale/use-locale.ts";
 
 export const LexicalFormatButtons = () => {
   const [ editor ] = useLexicalComposerContext();
   const { state, tone } = useLexicalToolbar();
+  const { messages } = useLocale();
 
   return (
     <>
@@ -14,21 +16,21 @@ export const LexicalFormatButtons = () => {
         Icon={ IconBold }
         tone={ tone }
         active={ state.isBold }
-        aria-label={ "Bold" }
+        aria-label={ messages.lexical.bold }
         onClick={ () => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "bold") }
       />
       <LexicalToolbarButton
         Icon={ IconItalic }
         tone={ tone }
         active={ state.isItalic }
-        aria-label={ "Italic" }
+        aria-label={ messages.lexical.italic }
         onClick={ () => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "italic") }
       />
       <LexicalToolbarButton
         Icon={ IconUnderline }
         tone={ tone }
         active={ state.isUnderline }
-        aria-label={ "Underline" }
+        aria-label={ messages.lexical.underline }
         onClick={ () => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "underline") }
       />
     </>

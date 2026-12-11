@@ -86,6 +86,7 @@ import {
 import { TabIndentationPlugin } from "@lexical/react/LexicalTabIndentationPlugin";
 import { NavComponents } from "@/app/_components/NavComponents";
 import { ShowcaseImportPath } from "@/app/_components/ShowcaseImportPath";
+import { ShowcaseLocale } from "@/app/_components/ShowcaseLocale";
 import { ShowcaseSection } from "@/app/_components/ShowcaseSection";
 
 const BADGE_COLORS: BadgeColorKey[] = [
@@ -1517,6 +1518,14 @@ export default function Page() {
                 <Spinner className={ 'h-10 w-10 text-sky-500' }/>
               </ShowcaseSection>
             </Panel>
+          </section>
+
+          {/* Localisation */ }
+          <section id={ 'localisation' } className={ 'flex flex-col gap-6 scroll-mt-24' }>
+            <h2>Localisation</h2>
+            <div>Every label the kit renders on its own — placeholders, button text, accessible names — is English by default and can be replaced through a LocaleProvider. Pass only the messages you want to change; a label set through a component prop still wins.</div>
+            <ShowcaseImportPath path={ `import { LocaleProvider } from "@matthiaskrijgsman/mat-ui"` }/>
+            <ShowcaseLocale/>
           </section>
 
         </div>

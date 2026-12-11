@@ -2,6 +2,7 @@ import * as React from "react";
 import { classNames } from "@/util/classnames.util.ts";
 import { BadgeColor, type BadgeColorKey } from "./BadgeColors.tsx";
 import { IconX, type TablerIcon } from "@tabler/icons-react";
+import { useLocale } from "@/locale/use-locale.ts";
 
 export type BadgeProps = {
   className?: string;
@@ -12,7 +13,7 @@ export type BadgeProps = {
   Icon?: TablerIcon;
   /** Renders a trailing × button that calls this; ignored when `onClick` is set. */
   onRemove?: () => void;
-  /** Accessible name of the × button. */
+  /** Accessible name of the × button. Defaults to the `badge.remove` message. */
   removeLabel?: string;
 }
 
@@ -24,9 +25,11 @@ export const Badge = React.forwardRef<HTMLDivElement, BadgeProps>((props: BadgeP
     showCloseIcon,
     Icon,
     onRemove,
-    removeLabel = 'Remove',
+    removeLabel: removeLabelProp,
     color = 'gray',
   } = props;
+  const { messages } = useLocale();
+  const removeLabel = removeLabelProp ?? messages.badge.remove;
   // The font family sits at zero specificity (`:where`) so a consumer's
   // className — e.g. `font-mono` for identifiers — wins regardless of CSS order.
   const classes = classNames(

@@ -32,7 +32,7 @@ export type InputDateRangeProps = MaskedDateFieldBaseProps & {
   format?: string;
   min?: Date;
   max?: Date;
-  /** BCP 47 locale for the calendar's month and weekday names; defaults to the browser's. */
+  /** BCP 47 locale for the calendar's month and weekday names; defaults to the `LocaleProvider`'s, else the browser's. */
   locale?: string;
   /** First day of the week, 0 (Sunday) – 6. Defaults to 1 (Monday). */
   weekStartsOn?: WeekStart;

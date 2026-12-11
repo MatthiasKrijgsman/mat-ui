@@ -13,6 +13,7 @@ import { InputError } from "@/components/inputs/InputError.tsx";
 import { SelectTrigger } from "@/components/inputs/SelectTrigger.tsx";
 import { useDismiss } from "@/hooks/use-dismiss.ts";
 import { ControlSizeContext } from "@/control-size/use-control-size.ts";
+import { useLocale } from "@/locale/use-locale.ts";
 import { isSelectOption, selectValueEquals, type Option, type SelectItem } from "@/components/inputs/select-item.ts";
 import type { InputVariant } from "@/components/inputs/input-variant.util.ts";
 export type { Option } from "@/components/inputs/select-item.ts";
@@ -57,6 +58,8 @@ export const InputSelectSearchable = <T, >(props: InputSelectSearchableProps<T>)
     disabled = false,
     clearable = false,
   } = props;
+
+  const { messages } = useLocale();
 
   const [ open, setOpen ] = useState(false);
   const [ filteredOptions, setFilteredOptions ] = useState<SelectItem<T>[]>(options);
@@ -173,7 +176,7 @@ export const InputSelectSearchable = <T, >(props: InputSelectSearchableProps<T>)
                 <input
                   ref={ inputSearchRef }
                   type={ 'text' }
-                  placeholder={ 'Search' }
+                  placeholder={ messages.select.search }
                   value={ search }
                   className={ 'mat:appearance-none mat:border-none mat:w-full mat:bg-transparent rounded- mat:pl-10 mat:transition-all mat:duration-[var(--control-transition-duration)] mat:focus:outline-none mat:ring-0 mat:placeholder:text-[var(--color-input-placeholder)]' }
                   onChange={ (e) => setSearch(e.target.value) }

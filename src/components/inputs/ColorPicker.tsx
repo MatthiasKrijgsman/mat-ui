@@ -4,6 +4,7 @@ import { IconColorPicker } from "@tabler/icons-react";
 import { formatHex, hexToHsv, hsvToHex, type HSV } from "@/util/color.util.ts";
 import { usePointerDrag } from "@/hooks/use-pointer-drag.ts";
 import { classNames } from "@/util/classnames.util.ts";
+import { useLocale } from "@/locale/use-locale.ts";
 import { sizeIconClasses } from "@/control-size/control-size.util.ts";
 import { Input } from "@/components/inputs/Input.tsx";
 
@@ -58,7 +59,7 @@ export type ColorPickerProps = {
    * On by default; hidden automatically in browsers without the EyeDropper
    * API (currently Firefox and Safari). */
   eyeDropper?: boolean;
-  /** Accessible label / tooltip of the eyedropper button. */
+  /** Accessible label / tooltip of the eyedropper button. Defaults to the `colorPicker.eyeDropper` message. */
   eyeDropperLabel?: string;
 };
 
@@ -71,8 +72,10 @@ export const ColorPicker = (props: ColorPickerProps) => {
     onChange,
     hexInput = false,
     eyeDropper = true,
-    eyeDropperLabel = 'Pick a color from the screen',
+    eyeDropperLabel: eyeDropperLabelProp,
   } = props;
+  const { messages } = useLocale();
+  const eyeDropperLabel = eyeDropperLabelProp ?? messages.colorPicker.eyeDropper;
   const [hsv, setHsv] = useState<HSV>(() => hexToHsv(value) ?? [0, 0, 1]);
   const lastEmittedRef = useRef<string>(hsvToHex(hsv[0], hsv[1], hsv[2]));
   const [hexFocused, setHexFocused] = useState(false);

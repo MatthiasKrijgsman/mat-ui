@@ -9,7 +9,6 @@ import {
   clampDate,
   type DateLabels,
   daysInMonth,
-  defaultDateLabels,
   isDayOutOfRange,
   isSameDay,
   makeDate,
@@ -18,6 +17,7 @@ import {
   startOfDay,
   type WeekStart,
 } from "@/util/date.util.ts";
+import { useLocale } from "@/locale/use-locale.ts";
 
 
 export type CalendarRangeMarks = { start: Date | null; end: Date | null };
@@ -33,10 +33,11 @@ export type CalendarBaseProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'onCh
   onSelectDay: (day: Date) => void;
   min?: Date;
   max?: Date;
-  /** BCP 47 locale for month and weekday names; defaults to the browser's. */
+  /** BCP 47 locale for month and weekday names; defaults to the `LocaleProvider`'s, else the browser's. */
   locale?: string;
   /** First day of the week, 0 (Sunday) – 6. Defaults to 1 (Monday). */
   weekStartsOn?: WeekStart;
+  /** Overrides individual `date` messages for this calendar. */
   labels?: Partial<DateLabels>;
   showToday?: boolean;
   /** Move keyboard focus to the active day on mount. */
@@ -75,7 +76,7 @@ export const CalendarBase = (props: CalendarBaseProps) => {
     onSelectDay,
     min,
     max,
-    locale,
+    locale: localeProp,
     weekStartsOn = 1,
     labels: labelsProp,
     showToday = true,
@@ -84,7 +85,9 @@ export const CalendarBase = (props: CalendarBaseProps) => {
     ...rest
   } = props;
 
-  const labels = { ...defaultDateLabels, ...labelsProp };
+  const { locale: contextLocale, messages } = useLocale();
+  const locale = localeProp ?? contextLocale;
+  const labels = { ...messages.date, ...labelsProp };
   const today = startOfDay(new Date());
 
   // The day that holds keyboard focus; its month is the page on show

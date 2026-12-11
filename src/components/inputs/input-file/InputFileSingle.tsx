@@ -8,6 +8,7 @@ import { InputError } from "@/components/inputs/InputError.tsx";
 import { InputErrorIcon } from "@/components/inputs/InputErrorIcon.tsx";
 import { Spinner } from "@/spinner/Spinner.tsx";
 import { ControlSizeContext } from "@/control-size/use-control-size.ts";
+import { useLocale } from "@/locale/use-locale.ts";
 import { type InputVariant, inputVariantClasses } from "@/components/inputs/input-variant.util.ts";
 import {
   sizeFontClasses,
@@ -41,7 +42,9 @@ export type InputFileSingleProps = {
   label?: string | React.ReactNode;
   description?: string | React.ReactNode;
   error?: string | React.ReactNode;
+  /** Shown while no file is chosen. Defaults to the `file.noFileChosen` message. */
   placeholder?: string;
+  /** Defaults to the `file.choose` message. */
   buttonText?: string;
   Icon?: TablerIcon;
   size?: Size;
@@ -65,8 +68,8 @@ export const InputFileSingle = (props: InputFileSingleProps) => {
     label,
     description,
     error,
-    placeholder = 'No file chosen',
-    buttonText = 'Choose',
+    placeholder: placeholderProp,
+    buttonText: buttonTextProp,
     Icon = IconPaperclip,
     size = 'md',
     variant = 'default',
@@ -81,6 +84,10 @@ export const InputFileSingle = (props: InputFileSingleProps) => {
     disabled = false,
     className,
   } = props;
+
+  const { messages } = useLocale();
+  const placeholder = placeholderProp ?? messages.file.noFileChosen;
+  const buttonText = buttonTextProp ?? messages.file.choose;
 
   const handleDrop = async (acceptedFiles: File[]) => {
     const [ file ] = acceptedFiles;

@@ -18,6 +18,7 @@ import { InputError } from "@/components/inputs/InputError.tsx";
 import { useDismiss } from "@/hooks/use-dismiss.ts";
 import { useOverflowFit } from "@/hooks/use-overflow-fit.ts";
 import { ControlSizeContext } from "@/control-size/use-control-size.ts";
+import { useLocale } from "@/locale/use-locale.ts";
 import { isSelectOption, selectValueEquals, type Option, type SelectItem } from "@/components/inputs/select-item.ts";
 import { type InputVariant, selectTriggerVariantClasses } from "@/components/inputs/input-variant.util.ts";
 import {
@@ -75,6 +76,8 @@ export const InputSelectMultiple = <T, >(props: InputSelectMultipleProps<T>) => 
     disabled = false,
     clearable = false,
   } = props;
+
+  const { messages } = useLocale();
 
   const [ open, setOpen ] = useState(false);
   const [ filteredOptions, setFilteredOptions ] = useState<SelectItem<T>[]>(options);
@@ -245,7 +248,7 @@ export const InputSelectMultiple = <T, >(props: InputSelectMultipleProps<T>) => 
             )) }
             { hasSelection && hiddenCount > 0 && (
               <span className={ 'mat:shrink-0 mat:text-sm mat:font-[number:var(--font-weight-input-option-label)] select-placeholder mat:px-1' }>
-                +{ hiddenCount } more
+                { messages.select.more(hiddenCount) }
               </span>
             ) }
             { !hasSelection && placeholder && (
@@ -265,7 +268,7 @@ export const InputSelectMultiple = <T, >(props: InputSelectMultipleProps<T>) => 
               )) }
               { selectedOptions.length > 0 && (
                 <span className={ 'mat:text-sm mat:font-[number:var(--font-weight-input-option-label)] mat:px-1' }>
-                  +{ selectedOptions.length } more
+                  { messages.select.more(selectedOptions.length) }
                 </span>
               ) }
             </div>
@@ -285,7 +288,7 @@ export const InputSelectMultiple = <T, >(props: InputSelectMultipleProps<T>) => 
                 <input
                   ref={ inputSearchRef }
                   type={ 'text' }
-                  placeholder={ 'Search' }
+                  placeholder={ messages.select.search }
                   value={ search }
                   className={ 'mat:appearance-none mat:border-none mat:w-full mat:bg-transparent rounded- mat:pl-10 mat:transition-all mat:duration-[var(--control-transition-duration)] mat:focus:outline-none mat:ring-0 mat:placeholder:text-[var(--color-input-placeholder)]' }
                   onChange={ (e) => setSearch(e.target.value) }

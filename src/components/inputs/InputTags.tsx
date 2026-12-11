@@ -8,6 +8,7 @@ import { InputIconButtonTray } from "@/components/inputs/InputIconButtonTray.tsx
 import { InputDescription } from "@/components/inputs/InputDescription.tsx";
 import { InputError } from "@/components/inputs/InputError.tsx";
 import { ControlSizeContext } from "@/control-size/use-control-size.ts";
+import { useLocale } from "@/locale/use-locale.ts";
 import { selectTriggerVariantClasses } from "@/components/inputs/input-variant.util.ts";
 import {
   sizeFontClasses,
@@ -49,7 +50,7 @@ export type InputTagsProps = {
    * split a paste. Defaults to `['Enter', ',']`.
    */
   separators?: string[];
-  /** Accessible name of a chip's × button. Defaults to `Remove ${value}`. */
+  /** Accessible name of a chip's × button. Defaults to the `tags.remove` message (`Remove ${value}`). */
   removeLabel?: (value: string) => string;
 }
 
@@ -99,8 +100,11 @@ export const InputTags = (props: InputTagsProps) => {
     maxItems,
     badgeClassName,
     separators = DEFAULT_SEPARATORS,
-    removeLabel = (v: string) => `Remove ${ v }`,
+    removeLabel: removeLabelProp,
   } = props;
+
+  const { messages } = useLocale();
+  const removeLabel = removeLabelProp ?? messages.tags.remove;
 
   const [ draft, setDraft ] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);

@@ -7,10 +7,12 @@ import {
 import { IconList, IconListNumbers } from "@tabler/icons-react";
 import { LexicalToolbarButton } from "@/components/inputs/input-lexical/LexicalToolbarButton.tsx";
 import { useLexicalToolbar } from "@/components/inputs/input-lexical/use-lexical-toolbar.ts";
+import { useLocale } from "@/locale/use-locale.ts";
 
 export const LexicalListButtons = () => {
   const [ editor ] = useLexicalComposerContext();
   const { state, tone } = useLexicalToolbar();
+  const { messages } = useLocale();
 
   const toggleUnordered = () => {
     editor.dispatchCommand(
@@ -32,14 +34,14 @@ export const LexicalListButtons = () => {
         Icon={ IconList }
         tone={ tone }
         active={ state.isUnorderedList }
-        aria-label={ "Bullet list" }
+        aria-label={ messages.lexical.bulletList }
         onClick={ toggleUnordered }
       />
       <LexicalToolbarButton
         Icon={ IconListNumbers }
         tone={ tone }
         active={ state.isOrderedList }
-        aria-label={ "Numbered list" }
+        aria-label={ messages.lexical.numberedList }
         onClick={ toggleOrdered }
       />
     </>

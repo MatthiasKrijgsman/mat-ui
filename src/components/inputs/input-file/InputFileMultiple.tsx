@@ -7,6 +7,7 @@ import { InputLabel } from "@/components/inputs/InputLabel.tsx";
 import { InputDescription } from "@/components/inputs/InputDescription.tsx";
 import { InputError } from "@/components/inputs/InputError.tsx";
 import { UploadFileTile, type UploadFileTileProps } from "@/components/inputs/input-file/UploadFileTile.tsx";
+import { useLocale } from "@/locale/use-locale.ts";
 
 
 type UploadStatus = 'idle' | 'uploading' | 'uploaded' | 'error';
@@ -23,6 +24,7 @@ export type InputFileMultipleProps = {
   label?: string | React.ReactNode;
   description?: string | React.ReactNode;
   error?: string | React.ReactNode;
+  /** Defaults to the `file.dropFiles` message. */
   title?: string;
   hint?: React.ReactNode;
   Icon?: TablerIcon;
@@ -52,7 +54,7 @@ export const InputFileMultiple = (props: InputFileMultipleProps) => {
     label,
     description,
     error,
-    title = 'Drop files here',
+    title: titleProp,
     hint,
     Icon = IconCloudUpload,
     defaultFiles,
@@ -67,6 +69,9 @@ export const InputFileMultiple = (props: InputFileMultipleProps) => {
     disabled = false,
     className,
   } = props;
+
+  const { messages } = useLocale();
+  const title = titleProp ?? messages.file.dropFiles;
 
   const idCounter = useRef(0);
   const [ entries, setEntries ] = useState<UploadEntry[]>(() =>

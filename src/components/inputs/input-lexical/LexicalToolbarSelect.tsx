@@ -3,6 +3,7 @@ import { classNames } from "@/util/classnames.util.ts";
 import { DropdownMenu } from "@/components/dropdown-menu/DropdownMenu.tsx";
 import { DropdownButton } from "@/components/dropdown-menu/DropdownButton.tsx";
 import { useLexicalToolbar } from "@/components/inputs/input-lexical/use-lexical-toolbar.ts";
+import { useLocale } from "@/locale/use-locale.ts";
 
 export type LexicalToolbarSelectOption<T> = {
   value: T;
@@ -14,7 +15,7 @@ export type LexicalToolbarSelectProps<T> = {
   value: T | null;
   onChange: (value: T | null) => void;
   /** Trigger label when value is null (also the clear item's label unless
-   * `clearLabel` overrides it). */
+   * `clearLabel` overrides it). Defaults to the `lexical.defaultOption` message. */
   placeholder?: string;
   /** Adds a leading item that emits null (e.g. "inherit"). */
   clearable?: boolean;
@@ -28,8 +29,10 @@ export type LexicalToolbarSelectProps<T> = {
 /* Generic value-driven select for the toolbar — no Lexical wiring; the
  * caller decides what the value means (font family, size preset, …). */
 export const LexicalToolbarSelect = <T, >(props: LexicalToolbarSelectProps<T>) => {
-  const { options, value, onChange, placeholder = "Default", clearable = false, clearLabel, minWidth = 180, title } = props;
+  const { options, value, onChange, placeholder: placeholderProp, clearable = false, clearLabel, minWidth = 180, title } = props;
   const { tone } = useLexicalToolbar();
+  const { messages } = useLocale();
+  const placeholder = placeholderProp ?? messages.lexical.defaultOption;
 
   const current = value !== null ? options.find((option) => option.value === value) : undefined;
 
